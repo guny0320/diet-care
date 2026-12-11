@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="식단·건강 케어">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(-38 0)">
+    <!-- 물방울 -->
+    <path fill="#ffffff" d="M256 70 C256 140 150 200 150 290 a106 106 0 0 0 212 0 C362 200 256 140 256 70 Z"/>
+    <!-- 잎사귀 -->
+    <g transform="translate(352 372) rotate(-35)">
+      <ellipse rx="52" ry="86" fill="url(#leaf)"/>
+      <line x1="0" y1="-52" x2="0" y2="52" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
