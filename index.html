@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>식단·건강 케어</title>
+<meta name="description" content="혈당·혈압·단백뇨·통풍·요로결석 5대 기준 식단 판별과 수분·증상·진료기록 관리">
+<meta name="theme-color" content="#0284c7">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="건강케어">
+<style>
+  :root {
+    --bg: #f4f7f8;
+    --card: #ffffff;
+    --card-soft: #eef3f6;
+    --text: #15222b;
+    --muted: #607280;
+    --line: #dde6ec;
+    --accent: #0ea5e9;
+    --accent-deep: #0284c7;
+    --accent-soft: #e0f2fe;
+    --ok: #10b981;
+    --ok-soft: #d1fae5;
+    --warn: #f59e0b;
+    --warn-soft: #fef3c7;
+    --danger: #ef4444;
+    --danger-soft: #fee2e2;
+    --lemon: #eab308;
+    --lemon-soft: #fef9c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d151b;
+      --card: #152028;
+      --card-soft: #1c2b35;
+      --text: #eef4f7;
+      --muted: #93a6b4;
+      --line: #243542;
+      --accent: #38bdf8;
+      --accent-deep: #0ea5e9;
+      --accent-soft: #0c2c3e;
+      --ok: #34d399;
+      --ok-soft: #0f2f26;
+      --warn: #fbbf24;
+      --warn-soft: #33260b;
+      --danger: #f87171;
+      --danger-soft: #381619;
+      --lemon: #facc15;
+      --lemon-soft: #332c0d;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    line-height: 1.45;
+    overscroll-behavior-y: contain;
+  }
+  .wrap {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 12px; margin-bottom: 10px;
+  }
+  .eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--accent-deep); text-transform: uppercase;
+  }
+  h1 { margin: 2px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .date-pill {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    background: var(--card); border: 1px solid var(--line);
+    padding: 6px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .install-btn {
+    border: 1px solid var(--accent-deep); background: var(--accent-soft); color: var(--accent-deep);
+    font: inherit; font-size: 11.5px; font-weight: 800;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .cond-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .cond-pill {
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line); color: var(--muted);
+  }
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    font: inherit; font-size: 13px; font-weight: 600;
+    padding: 8px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 700px) { .grid.two { grid-template-columns: 1.05fr 0.95fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 18px; padding: 16px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 700; margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .btn {
+    border: 1px solid var(--line); background: var(--card-soft); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 700;
+    padding: 10px 8px; border-radius: 12px; cursor: pointer; text-align: center;
+  }
+  .btn.primary { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  input[type="text"], input[type="date"], textarea, select {
+    width: 100%; border: 1px solid var(--line); background: var(--card-soft); color: var(--text);
+    font: inherit; font-size: 13.5px; padding: 9px 11px; border-radius: 11px;
+  }
+  textarea { min-height: 60px; resize: vertical; }
+
+  .search-box { margin-bottom: 10px; }
+  .food-list { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; }
+  .food-item {
+    border: 1px solid var(--line); background: var(--card-soft);
+    border-radius: 13px; padding: 11px 12px;
+  }
+  .food-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .food-name { font-weight: 700; font-size: 14px; }
+  .verdict { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .verdict.ok { background: var(--ok-soft); color: var(--ok); }
+  .verdict.warn { background: var(--warn-soft); color: var(--warn); }
+  .verdict.bad { background: var(--danger-soft); color: var(--danger); }
+  .food-reason { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .food-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .ftag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line); color: var(--muted);
+  }
+  .ftag.bad { border-color: var(--danger); color: var(--danger); }
+  .ftag.warn { border-color: var(--warn); color: var(--warn); }
+
+  .ask-box { background: var(--accent-soft); border-radius: 14px; padding: 13px; margin-bottom: 12px; }
+  .ask-box p { margin: 0 0 8px; font-size: 12.5px; }
+  .ask-box p:last-child { margin-bottom: 0; }
+  .ask-tip { font-size: 11.5px; color: var(--muted); background: var(--card); border-radius: 10px; padding: 8px 10px; }
+
+  details.rules-acc {
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card-soft);
+    padding: 10px 12px;
+  }
+  details.rules-acc summary {
+    cursor: pointer; font-weight: 700; font-size: 13.5px; list-style: none;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  details.rules-acc summary::-webkit-details-marker { display: none; }
+  .rule-box { border-radius: 12px; padding: 11px; margin-top: 8px; }
+  .rule-box.good { background: var(--ok-soft); }
+  .rule-box.warn { background: var(--warn-soft); }
+  .rule-box.bad { background: var(--danger-soft); }
+  .rule-box h3 { margin: 0 0 5px; font-size: 13px; }
+  .rule-box p { margin: 0; font-size: 12.5px; }
+
+  .water-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+  .bottle {
+    width: 60px; height: 102px; border-radius: 16px 16px 12px 12px;
+    border: 2.5px solid var(--accent); background: var(--card-soft);
+    position: relative; overflow: hidden; flex-shrink: 0;
+  }
+  .bottle-fill {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%);
+    transition: height 0.3s ease;
+  }
+  .bottle-pct {
+    position: relative; z-index: 1; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 800; color: var(--text);
+  }
+  .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .lemon-box {
+    margin-top: 12px; padding: 11px 12px; border-radius: 13px; background: var(--lemon-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .lemon-box label { display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 13px; font-weight: 700; }
+  .lemon-box input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--lemon); }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--card-soft); color: var(--text);
+    font: inherit; font-size: 12.5px; font-weight: 600;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
+
+  .log-list { display: flex; flex-direction: column; gap: 8px; }
+  .log-item { border: 1px solid var(--line); background: var(--card-soft); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+  .log-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .log-time { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .del-btn { border: none; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; padding: 2px 6px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 4px; background: var(--accent-soft); color: var(--accent-deep); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.danger { background: var(--danger-soft); color: var(--danger); }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+
+  .upload-label {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--accent-deep);
+    border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .upload-label input { display: none; }
+  .preview-img {
+    width: 100%; max-height: 180px; object-fit: contain;
+    border-radius: 10px; margin-top: 8px; background: #0001;
+  }
+  .rec-thumb {
+    width: 72px; height: 72px; object-fit: cover;
+    border-radius: 10px; border: 1px solid var(--line); cursor: pointer; flex-shrink: 0;
+    background: #0001;
+  }
+  .rec-body { display: flex; gap: 11px; align-items: flex-start; }
+  .rec-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .mini-link {
+    font-size: 11.5px; font-weight: 700; color: var(--accent-deep);
+    text-decoration: none; background: var(--card); border: 1px solid var(--line);
+    padding: 4px 9px; border-radius: 8px; cursor: pointer;
+  }
+
+  .meter { height: 7px; border-radius: 999px; background: var(--card-soft); overflow: hidden; margin: 6px 0 4px; }
+  .meter-fill { height: 100%; background: var(--accent); border-radius: 999px; width: 0; }
+
+  .modal {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.88);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal img { max-width: 100%; max-height: 76vh; border-radius: 10px; background: #fff; }
+  .modal-bar { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+  .modal .meta { color: #e6eef3; font-size: 12.5px; margin-top: 8px; text-align: center; }
+  .hidden { display: none !important; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: #0f172a; color: #fff; font-size: 13px; font-weight: 600;
+    padding: 10px 16px; border-radius: 12px; z-index: 1000; max-width: 88vw;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .foot { margin-top: 16px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Personal Diet &amp; Health</div>
+      <h1>🥗 식단·건강 케어</h1>
+    </div>
+    <div class="head-right">
+      <div class="date-pill" id="todayLabel"></div>
+      <button class="install-btn hidden" id="installBtn" onclick="onInstallClick()">📲 홈 화면에 추가</button>
+    </div>
+  </header>
+
+  <div class="cond-bar">
+    <span class="cond-pill">💧 요로결석</span>
+    <span class="cond-pill">🩸 혈당·당뇨</span>
+    <span class="cond-pill">❤️ 혈압</span>
+    <span class="cond-pill">🫧 단백뇨</span>
+    <span class="cond-pill">🦶 통풍</span>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="food">🍽️ 음식 판별</button>
+    <button class="tab" data-tab="hydration">💧 수분·혈당·혈압</button>
+    <button class="tab" data-tab="symptoms">🩺 증상 기록</button>
+    <button class="tab" data-tab="clinic">🏥 병원·진료기록</button>
+  </nav>
+
+  <!-- TAB 1: FOOD CHECK + 5 PRINCIPLES -->
+  <section id="tab-food" class="grid two">
+    <div class="card">
+      <div class="card-title">
+        <span>먹기 전 음식 바로 찾기</span>
+        <span class="sub">5대 기준 신호등</span>
+      </div>
+      <div class="ask-box">
+        <p><b>📸 사진·외식 메뉴 판별은 피클과 채팅으로!</b><br>피클 앱 채팅창에 음식·영양성분표·검사지 사진을 올려 주시면, 5대 기준(혈당·혈압·단백뇨·통풍·요로결석)으로 성분과 섭취 가능 여부를 판별해 드려요.</p>
+        <p class="ask-tip">ℹ️ 이 웹앱은 인터넷 없이도 열리고, 기록은 <b>이 휴대폰 안에만</b> 저장돼요. 판별받은 결과는 아래 <b>내 식단 기록</b>에 직접 추가해 두세요.</p>
+      </div>
+      <div class="search-box">
+        <input type="text" id="foodSearch" placeholder="음식 검색 (예: 맥주, 치킨, 두부, 라면, 시금치)" oninput="renderFoods()">
+      </div>
+      <div class="food-list" id="foodList"></div>
+
+      <details class="rules-acc">
+        <summary><span>📋 5대 식단 핵심 원칙 보기</span><span class="sub">펼치기</span></summary>
+        <div class="rule-box bad">
+          <h3>🔴 가장 피해야 할 4가지</h3>
+          <p>1. <b>술(특히 맥주)·과당 음료</b>: 통풍(요산 급상승) + 혈당 + 결석 모두 최악<br>
+             2. <b>국물·라면·찌개·젓갈(고염)</b>: 혈압 + 단백뇨 + 결석 위험<br>
+             3. <b>내장류·진한 멸치육수·과도한 고기</b>: 통풍(고퓨린) + 단백뇨(신장 부담)<br>
+             4. <b>시금치·초콜릿·아몬드·고용량 비타민C</b>: 요로결석(고옥살산)</p>
+        </div>
+        <div class="rule-box warn">
+          <h3>🟡 양 조절이 필요한 것</h3>
+          <p>• <b>단백질(고기·생선·달걀·두부)</b>: 단백뇨·통풍 때문에 한 끼 손바닥 크기 이내로<br>
+             • <b>탄수화물(밥·면·빵)</b>: 혈당 관리를 위해 채소 먼저, 양은 2/3로</p>
+        </div>
+        <div class="rule-box good">
+          <h3>🟢 매일 챙기면 좋은 것</h3>
+          <p>• <b>물 2~2.5L + 레몬물</b> (결석·요산 배출에 가장 중요)<br>
+             • <b>저염 채소(양배추·오이·브로콜리·상추)</b> + 식사와 함께 적정 유제품</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>내 식단 기록</span>
+        <span class="sub" id="foodLogCount">0건</span>
+      </div>
+      <div class="field">
+        <label>먹은 음식 기록하기</label>
+        <div class="row2" style="margin-bottom:6px">
+          <input type="text" id="myFoodName" placeholder="음식명 (예: 연어 샐러드)">
+          <select id="myFoodGrade">
+            <option value="ok">🟢 괜찮음</option>
+            <option value="warn">🟡 소량 주의</option>
+            <option value="bad">🔴 피하기</option>
+          </select>
+        </div>
+        <input type="text" id="myFoodNote" placeholder="메모 (예: 소스 반만, 물 1잔 추가)" style="margin-bottom:6px">
+        <button class="btn primary" style="width:100%" onclick="addFoodLog()">식단 기록 추가</button>
+      </div>
+      <div class="log-list" id="foodLogList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: HYDRATION & VITALS -->
+  <section id="tab-hydration" class="grid two hidden">
+    <div class="card">
+      <div class="card-title"><span>오늘의 수분 섭취</span><span class="sub">목표 2,000 mL</span></div>
+      <div class="water-hero">
+        <div class="bottle">
+          <div class="bottle-fill" id="bottleFill" style="height:0%"></div>
+          <div class="bottle-pct" id="bottlePct">0%</div>
+        </div>
+        <div>
+          <div style="font-size:26px;font-weight:800"><span id="mlText">0</span> <span style="font-size:14px;color:var(--muted)">mL</span></div>
+          <div class="sub"><span id="cupText">0</span> / 8잔 · <span id="waterHint"></span></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="addWater(250)">+ 1잔 (250mL)</button>
+        <button class="btn" onclick="addWater(500)">+ 500mL</button>
+        <button class="btn" onclick="addWater(-250)">− 250mL</button>
+      </div>
+      <div class="lemon-box">
+        <label><input type="checkbox" id="lemonCheck" onchange="toggleLemon()"><span>🍋 오늘 레몬물 마셨어요</span></label>
+        <span class="sub">빨대 · 30분 후 양치</span>
+      </div>
+      <div style="margin-top:12px">
+        <div class="card-title" style="margin-bottom:4px"><span style="font-size:13px">최근 7일 수분 달성</span><span class="sub">목표 2,000mL</span></div>
+        <div id="waterHistory" class="sub" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>혈당 · 혈압 간단 기록</span><span class="sub" id="vitalCount">0건</span></div>
+      <div class="row2">
+        <div class="field">
+          <label>구분</label>
+          <select id="vitalType">
+            <option value="공복 혈당">🌙 공복 혈당 (mg/dL)</option>
+            <option value="식후2h 혈당">🍽️ 식후2h 혈당 (mg/dL)</option>
+            <option value="혈압">❤️ 혈압 (수축/이완)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>수치</label>
+          <input type="text" id="vitalVal" placeholder="예: 105 또는 125/80">
+        </div>
+      </div>
+      <button class="btn primary" style="width:100%;margin-bottom:10px" onclick="saveVital()">수치 저장</button>
+      <div class="log-list" id="vitalList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SYMPTOMS -->
+  <section id="tab-symptoms" class="grid hidden">
+    <div class="card">
+      <div class="card-title"><span>요로결석 · 통풍 증상 기록</span><span class="sub">진료 전 요약용</span></div>
+      <div class="field">
+        <label>증상 선택</label>
+        <div class="chip-group" id="symChips">
+          <button type="button" class="chip" data-v="옆구리 통증">옆구리 통증</button>
+          <button type="button" class="chip" data-v="배뇨통·혈뇨">배뇨통·혈뇨</button>
+          <button type="button" class="chip" data-v="결석 배출">결석 배출</button>
+          <button type="button" class="chip" data-v="엄지발가락·관절 붓기">엄지발가락·관절 붓기</button>
+          <button type="button" class="chip" data-v="거품뇨(단백뇨 의심)">거품뇨</button>
+          <button type="button" class="chip" data-v="컨디션 양호">컨디션 양호</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>메모</label>
+        <textarea id="symMemo" placeholder="예: 어제 회 먹은 뒤 발가락 뻐근함 / 물 많이 마심"></textarea>
+      </div>
+      <button class="btn primary" style="width:100%" onclick="saveSymptom()">기록 저장하기</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>최근 기록</span><span class="sub" id="symCount">0건</span></div>
+      <div class="log-list" id="symList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CLINIC & MEDICAL RECORDS -->
+  <section id="tab-clinic" class="grid two hidden">
+    <div class="card">
+      <div class="card-title"><span>진료기록 · 검사지 사진 저장</span><span class="sub">병원 제출용 보관</span></div>
+      <div class="row2">
+        <div class="field">
+          <label>진료일</label>
+          <input type="date" id="recDate">
+        </div>
+        <div class="field">
+          <label>분류</label>
+          <select id="recCat">
+            <option value="혈액·소변검사">🧪 혈액·소변검사</option>
+            <option value="초음파·CT">🩻 초음파·CT</option>
+            <option value="처방전·약">💊 처방전·약</option>
+            <option value="진료소견서">📄 진료소견서</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>병원명</label>
+        <input type="text" id="recHospital" placeholder="예: 거제 ○○비뇨기과 / 내과">
+      </div>
+      <div class="field">
+        <label>핵심 수치 · 의사 소견 메모</label>
+        <textarea id="recNote" placeholder="예: 좌측 신장 결석 3mm, 요산 7.8, 당화혈색소 6.3"></textarea>
+      </div>
+      <div class="field">
+        <label class="upload-label">
+          <span>📷 검사지·처방전 사진 찍기 / 올리기</span>
+          <input type="file" id="recFile" accept="image/*" onchange="handleFileSelect(event)">
+        </label>
+        <img id="recPreview" class="preview-img hidden" alt="미리보기">
+      </div>
+      <button class="btn primary" id="recSaveBtn" style="width:100%" onclick="saveMedicalRecord()">진료기록 저장하기</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title"><span>저장된 진료기록 보관함</span><span class="sub" id="recCount">0건</span></div>
+        <div class="log-list" id="recList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>다음 병원 일정 메모</span></div>
+        <div class="field">
+          <label>다니는 병원 / 담당의</label>
+          <input type="text" id="clinicName" placeholder="예: 거제 ○○비뇨기과">
+        </div>
+        <div class="field">
+          <label>다음 진료 · 검사 예정일</label>
+          <input type="date" id="clinicDate">
+        </div>
+        <div class="field">
+          <label>메모</label>
+          <textarea id="clinicNote" placeholder="예: 3개월 뒤 초음파 추적 관찰"></textarea>
+        </div>
+        <button class="btn primary" id="clinicSaveBtn" style="width:100%" onclick="saveClinic()">다음 일정 저장</button>
+        <div class="ask-tip" style="margin-top:10px">📅 다음 진료일을 구글 캘린더에 등록하려면 피클 앱 채팅창에 날짜를 말씀해 주세요. 바로 등록해 드려요.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>데이터 백업 · 복원</span><span class="sub" id="usageLabel">—</span></div>
+        <div class="meter"><div class="meter-fill" id="usageMeter"></div></div>
+        <div class="sub" style="margin-bottom:10px">기록은 이 휴대폰 브라우저에만 저장돼요. 폰을 바꾸거나 브라우저 데이터를 지우면 사라지니, 가끔 파일로 내려받아 두세요.</div>
+        <button class="btn" style="width:100%;margin-bottom:8px" onclick="exportBackup()">⬇️ 전체 기록 JSON으로 내보내기</button>
+        <label class="btn" style="display:block;width:100%;cursor:pointer">
+          ⬆️ 백업 파일에서 복원하기
+          <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importBackup(event)">
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <details class="rules-acc" style="margin-top:16px">
+    <summary><span>📲 홈 화면에 앱처럼 설치하는 방법</span><span class="sub">펼치기</span></summary>
+    <div style="font-size:12.5px; margin-top:8px">
+      <b>삼성 인터넷</b>: 오른쪽 아래 <b>≡</b> → <b>홈 화면에 추가</b><br>
+      <b>크롬</b>: 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b><br>
+      설치 후 바탕화면 아이콘을 누르면 주소창 없는 앱처럼 열립니다.
+    </div>
+  </details>
+
+  <div class="foot">
+    개인 식단·수분 기록 참고용이며 의학적 진단을 대체하지 않습니다.<br>
+    이상 증상이 있으면 병원 진료를 받으세요.
+  </div>
+</div>
+
+<!-- Image viewer modal -->
+<div id="imgModal" class="modal hidden" onclick="closeModal()">
+  <img id="modalImg" src="" alt="진료기록 사진" onclick="event.stopPropagation()">
+  <div class="meta" id="modalMeta"></div>
+  <div class="modal-bar" onclick="event.stopPropagation()">
+    <button class="btn primary" id="modalDownload" style="padding:10px 16px" onclick="downloadCurrentImage()">⬇️ 사진 저장 / 병원 제출용</button>
+    <button class="btn" onclick="closeModal()" style="padding:10px 16px">닫기</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const FOODS = [
+  { name: '맥주 · 소주 · 알코올', g: 'bad', tags: ['통풍 위험', '혈당↑', '결석↑'], why: '알코올과 맥주의 퓨린·과당이 요산을 급격히 올려 통풍 발작과 탈수(결석)를 유발합니다.' },
+  { name: '라면 · 짬뽕 · 국물요리', g: 'bad', tags: ['혈압↑', '단백뇨 부담', '결석↑', '혈당↑'], why: '나트륨 폭탄에 정제 탄수화물까지 겹쳐 5가지 관리에 모두 불리해요.' },
+  { name: '곱창 · 막창 · 간(내장류)', g: 'bad', tags: ['통풍 위험', '단백뇨 부담', '혈압↑'], why: '퓨린과 포화지방이 매우 높아 통풍·신장·혈압 모두 피해야 합니다.' },
+  { name: '단 음료 · 믹스커피 · 과일주스', g: 'bad', tags: ['혈당 급상승', '통풍↑'], why: '액상과당은 혈당을 빠르게 올릴 뿐 아니라 요산 생성도 촉진합니다.' },
+  { name: '시금치 · 근대 · 아몬드 · 다크초콜릿', g: 'bad', tags: ['결석(고옥살산)'], why: '옥살산 함량이 매우 높아 요로결석 재발 위험을 키웁니다.' },
+  { name: '등푸른생선(고등어·꽁치) · 새우 · 멸치육수', g: 'warn', tags: ['통풍 주의', '단백뇨'], why: '퓨린이 높은 편이라 통풍 증상이 있을 땐 피하고, 괜찮을 때도 소량만 드세요.' },
+  { name: '삼겹살 · 소고기 구이', g: 'warn', tags: ['통풍 주의', '단백뇨', '혈압'], why: '과다 섭취 시 요산과 신장 여과 부담이 커져요. 쌈채소와 함께 살코기 위주 100g 내외만!' },
+  { name: '흰쌀밥 · 떡 · 빵 · 국수', g: 'warn', tags: ['혈당 주의'], why: '혈당을 빠르게 올려요. 채소·단백질 먼저 먹고 밥은 반~2/3공기, 가능하면 잡곡밥으로!' },
+  { name: '아메리카노 (블랙)', g: 'warn', tags: ['결석(수분 보충 필요)'], why: '당은 없지만 이뇨 작용과 소량 옥살산이 있어 하루 1~2잔 이내로, 마신 만큼 물 보충!' },
+  { name: '닭가슴살 · 계란 · 두부', g: 'ok', tags: ['혈당 안정', '통풍 비교적 안전'], why: '퓨린이 적고 혈당을 올리지 않는 좋은 단백질이지만, 단백뇨 때문에 한 끼 적정량만 드세요.' },
+  { name: '양배추 · 오이 · 상추 · 브로콜리', g: 'ok', tags: ['5대 모두 안전'], why: '옥살산·퓨린·당·나트륨이 모두 낮아 식사 맨 처음 넉넉히 드시면 혈당·혈압에 좋습니다.' },
+  { name: '무가당 그릭요거트 · 우유', g: 'ok', tags: ['결석 예방', '통풍 완화'], why: '식사와 함께 먹는 적정 칼슘은 장에서 옥살산을 잡아 배출해 결석 예방에 도움돼요.' },
+  { name: '물 · 레몬물 · 보리차', g: 'ok', tags: ['결석·통풍 필수'], why: '하루 2~2.5L 꾸준히 마시면 결석과 요산 배출에 가장 큰 도움이 됩니다.' }
+];
+
+const K = {
+  foodLogs: 'dc_food_logs',
+  vitals: 'dc_vital_logs',
+  symptoms: 'dc_symptom_logs',
+  records: 'dc_records',
+  clinic: 'dc_clinic',
+  water: 'dc_water_',
+  lemon: 'dc_lemon_'
+};
+
+function pad(n) { return String(n).padStart(2, '0'); }
+function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function nowLabel() {
+  const d = new Date();
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function readJSON(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; }
+  catch (e) { return fallback; }
+}
+function writeJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch (e) {
+    if (e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
+      alert('저장 공간이 부족해요.\n\n오래된 진료기록 사진을 삭제하거나, [병원·진료기록] 탭의 백업 버튼으로 파일을 내려받은 뒤 정리해 주세요.');
+    } else {
+      alert('저장에 실패했어요: ' + (e && e.message ? e.message : e));
+    }
+    return false;
+  }
+}
+let toastTimer = null;
+function toast(msg) {
+  let el = document.getElementById('appToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'appToast';
+    el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+}
+
+/* ---------- init labels ---------- */
+const todayKey = dayKey();
+document.getElementById('todayLabel').textContent = (() => {
+  const d = new Date();
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + ['일','월','화','수','목','금','토'][d.getDay()] + ')';
+})();
+document.getElementById('recDate').value = todayKey;
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    ['food','hydration','symptoms','clinic'].forEach(id => {
+      document.getElementById('tab-' + id).classList.toggle('hidden', t !== id);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ---------- foods ---------- */
+function renderFoods() {
+  const q = document.getElementById('foodSearch').value.trim().toLowerCase();
+  const list = FOODS.filter(f => !q || f.name.toLowerCase().includes(q) || f.why.toLowerCase().includes(q) || f.tags.some(t => t.toLowerCase().includes(q)));
+  const el = document.getElementById('foodList');
+  if (!list.length) {
+    el.innerHTML = '<div class="sub" style="padding:12px 0">목록에 없는 음식이에요. 피클 앱 채팅창에 사진이나 이름을 보내 주시면 5대 기준으로 판별해 드려요!</div>';
+    return;
+  }
+  el.innerHTML = list.map(f => {
+    const label = f.g === 'ok' ? '🟢 괜찮음' : (f.g === 'warn' ? '🟡 소량 주의' : '🔴 피하기');
+    const tagCls = f.g === 'bad' ? 'bad' : (f.g === 'warn' ? 'warn' : '');
+    return '<div class="food-item">' +
+      '<div class="food-head"><span class="food-name">' + esc(f.name) + '</span><span class="verdict ' + f.g + '">' + label + '</span></div>' +
+      '<div class="food-tags">' + f.tags.map(t => '<span class="ftag ' + tagCls + '">' + esc(t) + '</span>').join('') + '</div>' +
+      '<div class="food-reason">' + esc(f.why) + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ---------- food logs ---------- */
+function addFoodLog() {
+  const name = document.getElementById('myFoodName').value.trim();
+  if (!name) { toast('음식명을 입력해 주세요'); return; }
+  const g = document.getElementById('myFoodGrade').value;
+  const note = document.getElementById('myFoodNote').value.trim();
+  const logs = readJSON(K.foodLogs, []);
+  logs.unshift({ id: Date.now(), time: nowLabel(), name, g, note });
+  if (!writeJSON(K.foodLogs, logs)) return;
+  document.getElementById('myFoodName').value = '';
+  document.getElementById('myFoodNote').value = '';
+  renderFoodLogs();
+  toast('식단 기록에 추가했어요');
+}
+function delFoodLog(id) {
+  if (!confirm('이 식단 기록을 삭제할까요?')) return;
+  writeJSON(K.foodLogs, readJSON(K.foodLogs, []).filter(x => x.id !== id));
+  renderFoodLogs();
+}
+function renderFoodLogs() {
+  const logs = readJSON(K.foodLogs, []);
+  document.getElementById('foodLogCount').textContent = logs.length + '건';
+  const el = document.getElementById('foodLogList');
+  if (!logs.length) { el.innerHTML = '<div class="sub">아직 기록된 식단이 없어요.</div>'; return; }
+  el.innerHTML = logs.map(l => {
+    const cls = l.g === 'ok' ? 'ok' : (l.g === 'warn' ? 'warn' : 'danger');
+    const lbl = l.g === 'ok' ? '괜찮음' : (l.g === 'warn' ? '소량 주의' : '피하기');
+    return '<div class="log-item">' +
+      '<div class="log-top"><span class="log-time">' + esc(l.time) + '</span><div><span class="tag ' + cls + '">' + lbl + '</span><button class="del-btn" onclick="delFoodLog(' + l.id + ')">삭제</button></div></div>' +
+      '<div><b>' + esc(l.name) + '</b></div>' +
+      (l.note ? '<div class="sub" style="margin-top:3px">' + esc(l.note) + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+/* ---------- water ---------- */
+function getWater(d) { return parseInt(localStorage.getItem(K.water + d) || '0', 10) || 0; }
+function addWater(delta) {
+  const v = Math.max(0, getWater(todayKey) + delta);
+  localStorage.setItem(K.water + todayKey, String(v));
+  renderWater();
+}
+function toggleLemon() {
+  localStorage.setItem(K.lemon + todayKey, document.getElementById('lemonCheck').checked ? '1' : '0');
+}
+function renderWater() {
+  const ml = getWater(todayKey);
+  const pct = Math.min(100, Math.round((ml / 2000) * 100));
+  document.getElementById('bottleFill').style.height = pct + '%';
+  document.getElementById('bottlePct').textContent = pct + '%';
+  document.getElementById('mlText').textContent = ml.toLocaleString();
+  document.getElementById('cupText').textContent = (ml / 250).toFixed(ml % 250 === 0 ? 0 : 1);
+  document.getElementById('waterHint').textContent = ml >= 2000 ? '목표 달성!' : (2000 - ml).toLocaleString() + 'mL 남음';
+  document.getElementById('lemonCheck').checked = localStorage.getItem(K.lemon + todayKey) === '1';
+
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = dayKey(d);
+    const v = getWater(k);
+    const ok = v >= 2000;
+    days.push('<span class="cond-pill" style="' + (ok ? 'border-color:var(--ok);color:var(--ok)' : '') + '">' +
+      (d.getMonth() + 1) + '/' + d.getDate() + ' ' + Math.round(v / 100) / 10 + 'L' + (ok ? ' ✓' : '') + '</span>');
+  }
+  document.getElementById('waterHistory').innerHTML = days.join('');
+}
+
+/* ---------- vitals ---------- */
+function saveVital() {
+  const type = document.getElementById('vitalType').value;
+  const val = document.getElementById('vitalVal').value.trim();
+  if (!val) { toast('수치를 입력해 주세요'); return; }
+  const logs = readJSON(K.vitals, []);
+  logs.unshift({ id: Date.now(), time: nowLabel(), type, val });
+  if (!writeJSON(K.vitals, logs)) return;
+  document.getElementById('vitalVal').value = '';
+  renderVitals();
+  toast('저장했어요');
+}
+function delVital(id) {
+  if (!confirm('이 수치 기록을 삭제할까요?')) return;
+  writeJSON(K.vitals, readJSON(K.vitals, []).filter(x => x.id !== id));
+  renderVitals();
+}
+function renderVitals() {
+  const logs = readJSON(K.vitals, []);
+  document.getElementById('vitalCount').textContent = logs.length + '건';
+  const el = document.getElementById('vitalList');
+  if (!logs.length) { el.innerHTML = '<div class="sub">아직 기록이 없어요.</div>'; return; }
+  el.innerHTML = logs.map(l => '<div class="log-item">' +
+    '<div class="log-top"><span class="log-time">' + esc(l.time) + '</span><button class="del-btn" onclick="delVital(' + l.id + ')">삭제</button></div>' +
+    '<div><span class="tag">' + esc(l.type) + '</span> <b>' + esc(l.val) + '</b></div>' +
+  '</div>').join('');
+}
+
+/* ---------- symptoms ---------- */
+document.querySelectorAll('#symChips .chip').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+function saveSymptom() {
+  const tags = [...document.querySelectorAll('#symChips .chip.on')].map(c => c.dataset.v);
+  const memo = document.getElementById('symMemo').value.trim();
+  if (!tags.length && !memo) { toast('증상이나 메모를 남겨 주세요'); return; }
+  const logs = readJSON(K.symptoms, []);
+  logs.unshift({ id: Date.now(), time: nowLabel(), tags, memo });
+  if (!writeJSON(K.symptoms, logs)) return;
+  document.querySelectorAll('#symChips .chip.on').forEach(c => c.classList.remove('on'));
+  document.getElementById('symMemo').value = '';
+  renderSymptoms();
+  toast('기록했어요');
+}
+function deleteSymptom(id) {
+  if (!confirm('이 증상 기록을 삭제할까요?')) return;
+  writeJSON(K.symptoms, readJSON(K.symptoms, []).filter(l => l.id !== id));
+  renderSymptoms();
+}
+function renderSymptoms() {
+  const logs = readJSON(K.symptoms, []);
+  document.getElementById('symCount').textContent = logs.length + '건';
+  const list = document.getElementById('symList');
+  if (!logs.length) { list.innerHTML = '<div class="sub">아직 기록이 없어요.</div>'; return; }
+  list.innerHTML = logs.map(l => '<div class="log-item">' +
+    '<div class="log-top"><span class="log-time">' + esc(l.time) + '</span><button class="del-btn" onclick="deleteSymptom(' + l.id + ')">삭제</button></div>' +
+    '<div>' + (l.tags || []).map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' +
+    (l.memo ? '<div style="margin-top:4px">' + esc(l.memo) + '</div>' : '') +
+  '</div>').join('');
+}
+
+/* ---------- clinic memo ---------- */
+function loadClinic() {
+  const c = readJSON(K.clinic, {});
+  document.getElementById('clinicName').value = c.name || '';
+  document.getElementById('clinicDate').value = c.date || '';
+  document.getElementById('clinicNote').value = c.note || '';
+}
+function saveClinic() {
+  writeJSON(K.clinic, {
+    name: document.getElementById('clinicName').value.trim(),
+    date: document.getElementById('clinicDate').value,
+    note: document.getElementById('clinicNote').value.trim()
+  });
+  const btn = document.getElementById('clinicSaveBtn');
+  btn.textContent = '저장되었어요 ✓';
+  setTimeout(() => { btn.textContent = '다음 일정 저장'; }, 1500);
+}
+
+/* ---------- medical records (localStorage + compressed JPEG) ---------- */
+let pendingImg = '';
+const IMG_MAX_CHARS = 90000;      // ≈ 66KB 2진 데이터 → JSON/기기 저장에 무리 없음
+function compressToJpeg(file, cb) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      let maxSide = 1400;
+      let w = img.width, h = img.height;
+      if (w > maxSide || h > maxSide) {
+        if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+        else { w = Math.round(w * maxSide / h); h = maxSide; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      let q = 0.72;
+      let out = canvas.toDataURL('image/jpeg', q);
+      while (out.length > IMG_MAX_CHARS && q > 0.28) {
+        q = Math.round((q - 0.08) * 100) / 100;
+        out = canvas.toDataURL('image/jpeg', q);
+      }
+      // 아직 크면 해상도를 줄여 한 번 더
+      let scale = 0.85;
+      while (out.length > IMG_MAX_CHARS && scale > 0.35) {
+        const cw = Math.max(320, Math.round(w * scale));
+        const ch = Math.max(320, Math.round(h * scale));
+        const c2 = document.createElement('canvas');
+        c2.width = cw; c2.height = ch;
+        const x2 = c2.getContext('2d');
+        x2.fillStyle = '#ffffff'; x2.fillRect(0, 0, cw, ch);
+        x2.drawImage(img, 0, 0, cw, ch);
+        out = c2.toDataURL('image/jpeg', 0.62);
+        scale -= 0.15;
+      }
+      cb(out);
+    };
+    img.onerror = () => cb('');
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function handleFileSelect(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const prev = document.getElementById('recPreview');
+  prev.classList.add('hidden');
+  compressToJpeg(file, out => {
+    pendingImg = out || '';
+    if (!pendingImg) { toast('사진을 읽지 못했어요. 다른 사진으로 시도해 주세요'); return; }
+    prev.src = pendingImg;
+    prev.classList.remove('hidden');
+    toast('사진 준비 완료 (' + Math.round(pendingImg.length * 0.75 / 1024) + 'KB)');
+  });
+}
+function saveMedicalRecord() {
+  const visit_date = document.getElementById('recDate').value || todayKey;
+  const category = document.getElementById('recCat').value;
+  const hospital = document.getElementById('recHospital').value.trim() || '병원';
+  const note = document.getElementById('recNote').value.trim();
+  if (!note && !pendingImg) { toast('메모나 사진 중 하나는 있어야 해요'); return; }
+  const records = readJSON(K.records, []);
+  records.unshift({
+    id: 'rec_' + Date.now(),
+    visitDate: visit_date,
+    category,
+    hospital,
+    note,
+    image: pendingImg,
+    createdAt: Date.now()
+  });
+  if (!writeJSON(K.records, records)) return;
+  pendingImg = '';
+  document.getElementById('recNote').value = '';
+  document.getElementById('recFile').value = '';
+  document.getElementById('recPreview').classList.add('hidden');
+  renderMedicalRecords();
+  toast('진료기록을 저장했어요');
+}
+function deleteMedicalRecord(id) {
+  if (!confirm('이 진료기록을 삭제할까요? 사진도 함께 지워집니다.')) return;
+  writeJSON(K.records, readJSON(K.records, []).filter(r => r.id !== id));
+  renderMedicalRecords();
+}
+function renderMedicalRecords() {
+  const records = readJSON(K.records, []);
+  document.getElementById('recCount').textContent = records.length + '건';
+  const el = document.getElementById('recList');
+  if (!records.length) {
+    el.innerHTML = '<div class="sub">아직 저장된 진료기록이 없어요. 검사지나 처방전 사진을 올려 두시면 언제든 다시 꺼내보실 수 있어요.</div>';
+  } else {
+    el.innerHTML = records.map(r => {
+      const pid = 'recimg_' + r.id;
+      return '<div class="log-item">' +
+        '<div class="log-top">' +
+          '<span class="log-time">' + esc(r.visitDate) + ' · ' + esc(r.hospital) + '</span>' +
+          '<div><span class="tag">' + esc(r.category) + '</span><button class="del-btn" onclick="deleteMedicalRecord(\'' + r.id + '\')">삭제</button></div>' +
+        '</div>' +
+        '<div class="rec-body">' +
+          (r.image ? '<img class="rec-thumb" id="' + pid + '" alt="진료기록 사진" onclick="openRecord(\'' + r.id + '\')">' : '') +
+          '<div style="flex:1;min-width:0">' +
+            (r.note ? '<div style="white-space:pre-wrap">' + esc(r.note) + '</div>' : '<div class="sub">메모 없음</div>') +
+            (r.image ? '<div class="rec-actions"><button class="mini-link" onclick="openRecord(\'' + r.id + '\')">🔍 크게 보기 · 제출용 저장</button></div>' : '') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    // 이미지 src는 DOM 삽입 후 지정 (base64 따옴표 이슈 회피)
+    records.forEach(r => {
+      const img = document.getElementById('recimg_' + r.id);
+      if (img && r.image) img.src = r.image;
+    });
+  }
+  updateUsage();
+}
+let currentImageId = null;
+function openRecord(id) {
+  const rec = readJSON(K.records, []).find(r => r.id === id);
+  if (!rec || !rec.image) return;
+  currentImageId = id;
+  document.getElementById('modalImg').src = rec.image;
+  document.getElementById('modalMeta').textContent = rec.visitDate + ' · ' + rec.hospital + ' · ' + rec.category;
+  document.getElementById('imgModal').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('imgModal').classList.add('hidden');
+  document.getElementById('modalImg').src = '';
+  currentImageId = null;
+}
+function downloadCurrentImage() {
+  const rec = readJSON(K.records, []).find(r => r.id === currentImageId);
+  if (!rec || !rec.image) return;
+  const name = '진료기록_' + rec.visitDate + '_' + rec.category.replace(/[^\w가-힣]+/g, '') + '.jpg';
+  downloadDataUrl(rec.image, name);
+}
+function downloadDataUrl(dataUrl, filename) {
+  try {
+    const parts = dataUrl.split(',');
+    const mime = (parts[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+    const bin = atob(parts[1]);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const blob = new Blob([arr], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+    toast('사진 파일로 저장을 시작했어요');
+  } catch (e) {
+    window.open(dataUrl, '_blank');
+  }
+}
+
+/* ---------- backup / restore ---------- */
+function collectBackup() {
+  const kv = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.indexOf('dc_') === 0) kv[k] = localStorage.getItem(k);
+  }
+  return { app: 'diet-care', version: 1, exportedAt: new Date().toISOString(), keys: kv };
+}
+function exportBackup() {
+  const data = collectBackup();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'diet-care-backup-' + todayKey + '.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  toast('백업 파일을 내려받았어요');
+}
+function importBackup(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    let data;
+    try { data = JSON.parse(ev.target.result); }
+    catch (err) { alert('백업 파일을 읽지 못했어요. 올바른 JSON 파일인지 확인해 주세요.'); return; }
+    const keys = data && data.keys;
+    if (!keys || data.app !== 'diet-care') { alert('이 앱의 백업 파일이 아니에요.'); return; }
+    if (!confirm('지금 기기의 기록을 백업 파일 내용으로 바꿉니다. 계속할까요?')) return;
+    let n = 0;
+    try {
+      Object.keys(keys).forEach(k => {
+        if (k.indexOf('dc_') !== 0) return;
+        localStorage.setItem(k, keys[k]);
+        n++;
+      });
+    } catch (err) {
+      alert('복원 중 저장 공간이 부족했어요. 일부만 복원되었을 수 있습니다.');
+    }
+    toast(n + '개 항목을 복원했어요');
+    setTimeout(() => location.reload(), 900);
+  };
+  reader.readAsText(file);
+}
+function formatBytes(b) {
+  if (!b && b !== 0) return '—';
+  if (b < 1024) return b + 'B';
+  if (b < 1024 * 1024) return Math.round(b / 1024) + 'KB';
+  return (b / 1024 / 1024).toFixed(1) + 'MB';
+}
+async function updateUsage() {
+  const label = document.getElementById('usageLabel');
+  const meter = document.getElementById('usageMeter');
+  let used = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k) continue;
+    const v = localStorage.getItem(k) || '';
+    used += (k.length + v.length) * 2; // UTF-16 근사
+  }
+  let quota = 5 * 1024 * 1024;
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      if (est && est.quota) quota = est.quota;
+    }
+  } catch (e) {}
+  const pct = Math.min(100, Math.round(used / quota * 100));
+  if (label) label.textContent = formatBytes(used) + ' 사용';
+  if (meter) meter.style.width = Math.max(2, pct) + '%';
+}
+
+/* ---------- install (PWA) ---------- */
+let deferredPrompt = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', ev => {
+  ev.preventDefault();
+  deferredPrompt = ev;
+  document.getElementById('installBtn').classList.remove('hidden');
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  document.getElementById('installBtn').classList.add('hidden');
+  toast('홈 화면에 설치했어요!');
+});
+function onInstallClick() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(() => {
+      deferredPrompt = null;
+      document.getElementById('installBtn').classList.add('hidden');
+    });
+    return;
+  }
+  alert('아직 설치 준비가 안 됐어요.\n\n삼성 인터넷: 오른쪽 아래 ≡ → 홈 화면에 추가\n크롬: 오른쪽 위 ⋮ → 앱 설치 / 홈 화면에 추가\n\n브라우저 메뉴에서 직접 추가하시면 됩니다.');
+}
+if (!isStandalone() && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+  document.getElementById('installBtn').classList.remove('hidden');
+}
+
+/* ---------- service worker ---------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+/* ---------- render ---------- */
+renderFoods();
+renderFoodLogs();
+renderWater();
+renderVitals();
+renderSymptoms();
+loadClinic();
+renderMedicalRecords();
+</script>
+</body>
+</html>
