@@ -158,6 +158,10 @@
   var statsRefreshBtn = document.getElementById('statsRefresh');
   var lastFocus = null;
   var statsLoading = false;
+  var prefetching = false;
+  var countsCache = null;
+  var visitsCache = null;
+  var cacheTime = 0;
 
   function getCount(key) {
     return fetch(counterUrl('get', key), { cache: 'no-store' })
@@ -177,7 +181,25 @@
     return !!(section && section.dataset.expires && section.dataset.expired === 'true');
   }
 
-  function renderStats(counts, visits) {
+  function fetchAllCounts() {
+    return Promise.all(cards.map(function (card) { return getCount(card.dataset.key); }))
+      .then(function (counts) {
+        return getCount(VISIT_KEY).then(function (visits) {
+          countsCache = counts;
+          visitsCache = visits;
+          cacheTime = Date.now();
+          return { counts: counts, visits: visits };
+        });
+      });
+  }
+
+  function formatTime(ts) {
+    try {
+      return new Date(ts).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    } catch (e) { return ''; }
+  }
+
+  function renderStats(counts, visits, ts) {
     statsList.innerHTML = '';
 
     var known = counts.filter(function (c) { return c !== null; });
@@ -233,25 +255,45 @@
     var parts = [];
     parts.push('전체 합계 ' + total.toLocaleString('ko-KR') + '회');
     parts.push('페이지 방문 ' + (visits === null ? '—' : visits.toLocaleString('ko-KR') + '회'));
+    if (ts) parts.push('갱신 ' + formatTime(ts));
     if (failed) parts.push('일부 항목을 불러오지 못했어요');
     statsTotal.textContent = parts.join(' · ');
+  }
+
+  /* 카운터가 느려서(요청당 3~5초) 페이지 로드 후 미리 불러와 두고, 모달을 열면 캐시를 바로 보여 준 뒤 새 값으로 갱신한다. */
+  function prefetchStats() {
+    if (countsCache || prefetching) return;
+    prefetching = true;
+    fetchAllCounts()
+      .then(function (result) {
+        prefetching = false;
+        if (!overlay.hidden && !statsLoading) {
+          renderStats(result.counts, result.visits, cacheTime);
+        }
+      })
+      .catch(function () { prefetching = false; });
   }
 
   function loadStats() {
     if (statsLoading) return;
     statsLoading = true;
     statsRefreshBtn.disabled = true;
-    statsTotal.textContent = '';
-    statsList.innerHTML = '<li class="stats-loading">클릭 수를 불러오는 중…</li>';
 
-    Promise.all(cards.map(function (card) { return getCount(card.dataset.key); }))
-      .then(function (counts) {
-        return getCount(VISIT_KEY).then(function (visits) {
-          renderStats(counts, visits);
-        });
+    if (countsCache) {
+      renderStats(countsCache, visitsCache, cacheTime);
+    } else {
+      statsTotal.textContent = '';
+      statsList.innerHTML = '<li class="stats-loading">클릭 수를 불러오는 중…</li>';
+    }
+
+    fetchAllCounts()
+      .then(function (result) {
+        renderStats(result.counts, result.visits, cacheTime);
       })
       .catch(function () {
-        statsList.innerHTML = '<li class="stats-error">통계를 불러오지 못했어요.<br>잠시 후 새로고침을 눌러 주세요.</li>';
+        if (!countsCache) {
+          statsList.innerHTML = '<li class="stats-error">통계를 불러오지 못했어요.<br>잠시 후 새로고침을 눌러 주세요.</li>';
+        }
       })
       .then(function () {
         statsLoading = false;
@@ -310,4 +352,5 @@
   applyFilter();
   armExpiryTimer();
   syncFromHash();
+  setTimeout(prefetchStats, 1200);
 })();
