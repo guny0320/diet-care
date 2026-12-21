@@ -26,19 +26,20 @@ GitHub Pages로 배포됩니다: <https://guny0320.github.io/guny-pick/>
 | 번호 | 섹션 | 상품 | 가격 | 판매처 | 링크 | 이미지 |
 |---|---|---|---|---|---|---|
 | 1 | ① 지금 제일 잘 나가요 | 카드지갑 '전재산의 검' 키링 | 18,800원 | 카카오 선물하기 | https://gift-link.kakao.com/c/euo58Vrg | `images/01-card-wallet-sword-keyring.jpg` |
-| 2 | ② 크리스마스 막판 (~12/23) | 크리스마스 미니 문손잡이 피규어 3개 | 17,900원 | 쿠팡 파트너스 | https://link.coupang.com/a/jCyfFnfJoi | `images/02-doorknob-figurine.jpg` |
-| 3 | ② 크리스마스 막판 (~12/23) | 코코도르 조이풀트리 디퓨저 | 8,010원 | 쿠팡 파트너스 | https://link.coupang.com/a/jx8WEnebu0 | `images/03-cocodor-diffuser.jpg` |
-| 4 | ③ 겨울 필수템 | 일월 숲속애 온수매트 싱글 | 117,000원 | 쿠팡 파트너스 | https://link.coupang.com/a/jEc1dK9tE4 | `images/04-ilwol-ondol-mat.jpg` |
-| 5 | ③ 겨울 필수템 | 홈플래닛 초음파 가습기 4L | 23,690원 | 쿠팡 파트너스 | https://link.coupang.com/a/jATvJye0ES | `images/05-homeplanet-humidifier.jpg` |
-| 6 | ③ 겨울 필수템 | 템포드롭 스톰글라스 LED 무드등 | 16,910원 | 쿠팡 파트너스 | https://link.coupang.com/a/jCJvX7CdJk | `images/06-stormglass-moodlamp.jpg` |
+| 2 | ② 크리스마스 막판 (~12/23) | 크리스마스 미니 문손잡이 피규어 3개 | 17,900원 | 쿠팡 파트너스 | https://link.coupang.com/a/jEoUmvZNBI | `images/02-doorknob-figurine.jpg` |
+| 3 | ② 크리스마스 막판 (~12/23) | 코코도르 조이풀트리 디퓨저 | 8,010원 | 쿠팡 파트너스 | https://link.coupang.com/a/jEoV2OW6zk | `images/03-cocodor-diffuser.jpg` |
+| 4 | ③ 겨울 필수템 | 일월 숲속애 온수매트 싱글 | 117,000원 | 쿠팡 파트너스 | https://link.coupang.com/a/jEoXxZDKGi | `images/04-ilwol-ondol-mat.jpg` |
+| 5 | ③ 겨울 필수템 | 홈플래닛 초음파 가습기 4L | 23,690원 | 쿠팡 파트너스 | https://link.coupang.com/a/jEoZdpAFTE | `images/05-homeplanet-humidifier.jpg` |
+| 6 | ③ 겨울 필수템 | 템포드롭 스톰글라스 LED 무드등 | 16,910원 | 쿠팡 파트너스 | https://link.coupang.com/a/jEo0TYKRXw | `images/06-stormglass-moodlamp.jpg` |
 | 7 | ④ 연말·새해 센스 선물 | 뚱냥이 캣 액막이 사쉐 (2027 정미년) | 19,900원 | 카카오 선물하기 | https://gift-link.kakao.com/c/Q24LNGdW | `images/07-ddnyang-sache.jpg` |
 | 8 | ④ 연말·새해 센스 선물 | 헤카테 베이비콩 차량용 방향제 2p | 19,900원 | 카카오 선물하기 | https://gift-link.kakao.com/c/6mI2T5Jv | `images/08-babybean-car-diffuser.jpg` |
 | 9 | ④ 연말·새해 센스 선물 | 북해도스위트 수제 티라미수 케이크 | 23,500원 | 카카오 선물하기 | https://gift-link.kakao.com/c/eKgKPAqz | `images/09-tiramisu-cake.jpg` |
 | 10 | ④ 연말·새해 센스 선물 | 데이오프 산타 미니어처 피규어 | 9,900원 | 카카오 선물하기 | https://gift-link.kakao.com/c/yE2WQzby | `images/10-santa-figure.jpg` |
 
 ### 쿠팡 채널 ID(subId) 메모
-- 2026-12-21 기준 쿠팡 파트너스 링크 생성 화면의 채널 ID 드롭다운에 `기본값`만 노출되고, 로그인 세션도 만료되어 **채널 ID `gunypickinpock` 링크는 아직 발급하지 못했습니다.**
-- 위 2~6번 쿠팡 링크는 기존 단축 링크(파트너 코드 `AF4851710`, 기본값)입니다. 채널 ID 발급이 가능해지면 같은 번호의 `href`만 새 링크로 교체하면 됩니다.
+- 2026-12-21 쿠팡 파트너스 로그인(문자 본인인증) 후 **링크 생성 > 간편 링크 만들기**에서 채널 ID `gunypickinpock`을 선택해 2~6번 상품 링크 5개를 새로 발급·교체했습니다. 발급된 링크는 모두 `subid=gunypickinpock`으로 리다이렉트됩니다(파트너 코드 `AF4851710`).
+- 채널 ID 드롭다운 선택지: `기본값`, `gunypickinpock`, `gunypickinsta`, `gunypicktiktok`, `gunypickblog`.
+- 교체 전 기존 링크(기본값): [2] `https://link.coupang.com/a/jCyfFnfJoi` · [3] `https://link.coupang.com/a/jx8WEnebu0` · [4] `https://link.coupang.com/a/jEc1dK9tE4` · [5] `https://link.coupang.com/a/jATvJye0ES` · [6] `https://link.coupang.com/a/jCJvX7CdJk`
 
 ## 크리스마스 섹션 자동 숨김
 - `<section class="group" data-expires="xmas">` 섹션은 `app.js`의 `XMAS_EXPIRES`(`2026-12-24T00:00:00+09:00`) 기준으로, 2026-12-23 23:59:59(KST)까지만 노출되고 12/24 00:00(KST)부터 자동으로 숨겨집니다.
