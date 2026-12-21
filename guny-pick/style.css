@@ -397,7 +397,9 @@ img { max-width: 100%; }
 .modal {
   width: min(560px, 100%);
   max-height: 86vh;
-  overflow-y: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: #fffdf9;
   border-radius: 22px 22px 0 0;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
@@ -422,6 +424,7 @@ body.modal-open { overflow: hidden; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex: 0 0 auto;
 }
 
 .modal-head h2 {
@@ -449,15 +452,20 @@ body.modal-open { overflow: hidden; }
   font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
+  flex: 0 0 auto;
 }
 
 .stats-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 2px 0 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .stats-row {
@@ -536,6 +544,7 @@ body.modal-open { overflow: hidden; }
   justify-content: space-between;
   gap: 10px;
   margin-top: 14px;
+  flex: 0 0 auto;
 }
 
 .stats-total {
