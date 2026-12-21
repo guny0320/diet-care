@@ -2,9 +2,10 @@
 (function () {
   'use strict';
 
-  var COUNTER_BASE = 'https://abacus.jasoncameron.dev';
-  var NAMESPACE = 'guny0320.github.io';
-  var VISIT_KEY = 'guny-pick-visits';
+  /* 무료 클릭 카운터: countapi.mileshilliard.com (가입·키 없음, CORS 허용, 응답 ~0.3초)
+     이전 후보 abacus.jasoncameron.dev는 응답이 3~30초로 느리고 500 오류가 잦아 교체함 */
+  var COUNTER_BASE = 'https://countapi.mileshilliard.com/api/v1';
+  var VISIT_KEY = 'guny0320_github_io_guny_pick_visits';
 
   /* 크리스마스 막판 섹션: 2026-12-23 23:59:59 KST까지 노출, 2026-12-24 00:00 KST부터 자동 숨김 */
   var XMAS_EXPIRES = new Date('2026-12-24T00:00:00+09:00').getTime();
@@ -124,9 +125,9 @@
     }
   });
 
-  /* ---------- 무료 클릭 카운터 (abacus.jasoncameron.dev) ---------- */
+  /* ---------- 무료 클릭 카운터 ---------- */
   function counterUrl(action, key) {
-    return COUNTER_BASE + '/' + action + '/' + NAMESPACE + '/' + encodeURIComponent(key);
+    return COUNTER_BASE + '/' + action + '/' + encodeURIComponent(key);
   }
 
   function hit(key) {
@@ -260,7 +261,7 @@
     statsTotal.textContent = parts.join(' · ');
   }
 
-  /* 카운터가 느려서(요청당 3~5초) 페이지 로드 후 미리 불러와 두고, 모달을 열면 캐시를 바로 보여 준 뒤 새 값으로 갱신한다. */
+  /* 카운터 응답이 느릴 때를 대비해 페이지 로드 후 미리 불러와 두고, 모달을 열면 캐시를 바로 보여 준 뒤 새 값으로 갱신한다. */
   function prefetchStats() {
     if (countsCache || prefetching) return;
     prefetching = true;

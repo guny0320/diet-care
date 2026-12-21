@@ -45,17 +45,18 @@ GitHub Pages로 배포됩니다: <https://guny0320.github.io/guny-pick/>
 - 섹션은 숨겨져도 상품 번호(2, 3)는 그대로 유지하며, 통계 모달에는 `노출 종료` 표시와 함께 계속 나옵니다.
 - 다음 시즌 이벤트 섹션도 같은 `data-expires` 방식을 쓰면 됩니다 (`app.js`의 만료 시각만 추가).
 
-## 무료 클릭 통계 (abacus.jasoncameron.dev)
-- 별도 가입 없이 동작하는 무료 카운터 **abacus**를 사용합니다. (counterapi.dev v1은 410 deprecated, v2는 workspace 등록 필요)
-- 네임스페이스: `guny0320.github.io`
-- 상품 클릭 키: `guny-pick-p1` ~ `guny-pick-p10` (각 카드의 `data-key`) / 페이지 방문 키: `guny-pick-visits`
-- 클릭 시: `GET https://abacus.jasoncameron.dev/hit/guny0320.github.io/<key>` (fetch, keepalive)
-- 조회 시: `GET https://abacus.jasoncameron.dev/get/guny0320.github.io/<key>` → `{"value": N}` (없는 키는 404 → 0으로 표시)
+## 무료 클릭 통계 (countapi.mileshilliard.com)
+- 별도 가입·키 없이 동작하는 무료 카운터 **Count API**(countapi.mileshilliard.com)를 사용합니다.
+  - 후보 비교: counterapi.dev v1은 410 deprecated · v2는 계정/API 키 필요 · abacus.jasoncameron.dev는 응답 3~30초·500 오류 빈발 → **countapi.mileshilliard.com** 채택 (응답 약 0.3초, CORS 허용, 10개 동시 조회 실패 없음)
+- 카운터 키(전역 유일한 이름): 상품 `guny0320_github_io_guny_pick_p1` ~ `guny0320_github_io_guny_pick_p10` (각 카드의 `data-key`) / 페이지 방문 `guny0320_github_io_guny_pick_visits`
+- 클릭 시: `GET https://countapi.mileshilliard.com/api/v1/hit/<key>` → `{"key","value"}`
+- 조회 시: `GET https://countapi.mileshilliard.com/api/v1/get/<key>` → `{"key","value"}` (없는 키는 404 `{"error":"Key not found"}` → 0으로 표시)
 - 페이지에서 보기: 하단 **📊 클릭 통계 보기** 버튼 또는 주소 끝에 `#stats`를 붙여 열기 (`https://guny0320.github.io/guny-pick/#stats`).
-- 주의: abacus는 IP당 10초에 30회 제한이 있고, 누구나 키 URL을 알면 숫자를 올릴 수 있는 단순 카운터입니다. 참고 지표로만 씁니다.
+- 키를 아는 사람은 누구나 숫자를 올릴 수 있는 단순 공개 카운터입니다. 참고 지표로만 씁니다.
+- 키는 한 번 정하면 바꾸지 않는 것을 권장합니다 (키를 바꾸면 이전 클릭 수가 새 키에 나오지 않음).
 
 ## 새 상품 추가 방법
 1. `images/`에 공식 대표 이미지(800×800 JPEG 권장)를 추가합니다.
-2. `index.html`의 해당 섹션 `.cards` 안에 기존 `<a class="card">`를 복사해 넣고, 다음 번호(11, 12, …)와 `data-num`·`data-key`(`guny-pick-p11` …)·`data-name`·`data-price`·`href`·이미지를 바꿉니다.
+2. `index.html`의 해당 섹션 `.cards` 안에 기존 `<a class="card">`를 복사해 넣고, 다음 번호(11, 12, …)와 `data-num`·`data-key`(`guny0320_github_io_guny_pick_p11` …)·`data-name`·`data-price`·`href`·이미지를 바꿉니다.
 3. 이 README의 번호 배정표에 한 줄 추가합니다.
 4. `main` 브랜치에 push하면 1~2분 안에 Pages에 반영됩니다.
