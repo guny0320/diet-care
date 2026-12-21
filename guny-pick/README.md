@@ -59,4 +59,5 @@ GitHub Pages로 배포됩니다: <https://guny0320.github.io/guny-pick/>
 1. `images/`에 공식 대표 이미지(800×800 JPEG 권장)를 추가합니다.
 2. `index.html`의 해당 섹션 `.cards` 안에 기존 `<a class="card">`를 복사해 넣고, 다음 번호(11, 12, …)와 `data-num`·`data-key`(`guny0320_github_io_guny_pick_p11` …)·`data-name`·`data-price`·`href`·이미지를 바꿉니다.
 3. 이 README의 번호 배정표에 한 줄 추가합니다.
-4. `main` 브랜치에 push하면 1~2분 안에 Pages에 반영됩니다.
+4. `index.html`의 `app.js?v=…`·`style.css?v=…` 값을 한 단계 올려 캐시를 비웁니다 (예: `v=20261221b` → `v=20261222a`).
+5. `main` 브랜치에 push하면 1~2분 안에 Pages에 반영됩니다. (GitHub Pages 캐시가 `max-age=600`이라 방문자 브라우저는 최대 10분 뒤 새 버전을 받습니다)
